@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertas e Cadastro - Reconhecimento Facial</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Reconhecimento Facial</h1>
+            <nav class="tabs">
+                <a href="/" class="tab">Monitoramento (Câmera)</a>
+                <a href="/alertas" class="tab active">Alertas e Cadastro</a>
+            </nav>
+        </header>
+
+        <main class="grid">
+            <div class="card glass-effect">
+                <h2>Cadastrar Novo Usuário</h2>
+                <p class="subtitle">Adicione um novo rosto para ser reconhecido pelo sistema.</p>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="name">Nome do Usuário:</label>
+                        <input type="text" id="name" name="name" placeholder="Ex: João Silva" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="file">Foto do Rosto (nítida):</label>
+                        <input type="file" id="file" name="file" accept="image/*" required>
+                    </div>
+                    <button type="submit" class="btn primary-btn">Cadastrar Usuário</button>
+                    <div id="registerStatus" class="status-msg"></div>
+                </form>
+            </div>
+
+            <div class="card glass-effect">
+                <h2>Últimos Alertas de Reconhecimento</h2>
+                <p class="subtitle">Registros recentes de pessoas identificadas ou desconhecidas.</p>
+                <div class="alerts-list">
+                    {% if alerts %}
+                        {% for alert in alerts %}
+                            <div class="alert-item {% if alert.name == 'Desconhecido' %}alert-danger{% else %}alert-success{% endif %}">
+                                <div class="alert-img-container">
+                                    <img src="{{ '/' ~ alert.image }}" alt="Face Capturada">
+                                </div>
+                                <div class="alert-info">
+                                    <strong>{{ alert.name }}</strong>
+                                    <small class="timestamp">{{ alert.timestamp.strftime('%d/%m/%Y %H:%M:%S') }}</small>
+                                </div>
+                                <div class="alert-icon">
+                                    {% if alert.name == 'Desconhecido' %}
+                                        ⚠️
+                                    {% else %}
+                                        ✅
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-alerts">
+                            <p>Nenhum alerta registrado ainda.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const statusDiv = document.getElementById('registerStatus');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            
+            statusDiv.textContent = "Processando imagem e cadastrando...";
+            statusDiv.className = "status-msg loading";
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    statusDiv.textContent = result.success;
+                    statusDiv.className = "status-msg success";
+                    form.reset();
+                } else {
+                    statusDiv.textContent = "Erro: " + result.error;
+                    statusDiv.className = "status-msg error";
+                }
+            } catch (error) {
+                statusDiv.textContent = "Erro ao conectar com o servidor.";
+                statusDiv.className = "status-msg error";
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

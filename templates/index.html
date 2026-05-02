@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoramento - Reconhecimento Facial</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Reconhecimento Facial</h1>
+            <nav class="tabs">
+                <a href="/" class="tab active">Monitoramento (Câmera)</a>
+                <a href="/alertas" class="tab">Alertas e Cadastro</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="card camera-card glow-effect">
+                <h2>Câmera Ao Vivo</h2>
+                <div class="video-container">
+                    <img src="/video_feed" alt="Video Stream" class="video-stream" onerror="this.onerror=null; this.src='https://via.placeholder.com/640x480/000000/FFFFFF.png?text=C%C3%A2mera+Offline'; this.alt='Câmera offline. Verifique o backend.';">
+                </div>
+                <div class="camera-status">
+                    <span class="status-dot"></span> Monitorando o ambiente
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
